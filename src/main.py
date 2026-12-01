@@ -31,8 +31,17 @@ async def searchTitle(book_title: str):
     return message
         
 @app.get('/books/search/')
-def search_category():
-    return ''
+def search_category(category: str):
+    category_filter = []
+    for i in BOOKS:
+        if i['category'].casefold() == category.casefold():
+            category_filter.append(i)     
+
+    if category_filter:       
+        return {"Books": category_filter}
+    else:
+        return {"Books": f"Nenhum livro encontrado na categoria {category}"}
+        
             
 @app.get("/books/{book_id}")
 def searchBook(book_id):
