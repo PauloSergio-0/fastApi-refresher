@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from data.books import BOOKS
 
 app = FastAPI()
-
+#teste
 @app.get('/ola')
 async def saudar():
     return {"message":"ola"}
