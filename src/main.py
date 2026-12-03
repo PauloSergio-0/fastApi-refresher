@@ -1,9 +1,17 @@
 from fastapi import FastAPI
 import uvicorn
+from model.Book import Book
 
 
 app = FastAPI()
-BOOKS = []
+BOOKS = [
+    Book(1, '1984', 'George Orwell', 'distopia', 5),
+    Book(2, 'A Revolução dos Bichos', 'George Orwell', 'distopia', 4),
+    Book(3, 'O Senhor dos Anéis', 'J.R.R. Tolkien', 'fantasia', 5),
+    Book(4, 'Dom Casmurro', 'Machado de Assis', 'romance', 5),
+    Book(5, 'Duna', 'Frank Herbert', 'ficção científica', 5)
+]
+
 
 @app.get("/books/")
 async def read_books():
