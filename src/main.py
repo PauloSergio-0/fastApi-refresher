@@ -13,10 +13,18 @@ BOOKS = [
 ]
 
 
+
 @app.get("/books/")
 async def read_books():
     return {"books": BOOKS}
 
+@app.post("/books/create/")
+async def create_book(title: str, author: str,description: str, rating: int):
+    new_book = Book((len(BOOKS) + 1),title,author,description, rating)
+    
+    BOOKS.append(new_book)
+    
+    return {"message": "livro criado!"}
 
 #fastapi dev src/main.py
 if __name__ == "__main__":
