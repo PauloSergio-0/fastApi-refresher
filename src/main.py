@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 import uvicorn
 from model.Book import Book
-
+from service import BookService
 
 app = FastAPI()
 BOOKS = [
@@ -19,8 +19,8 @@ async def read_books():
     return {"books": BOOKS}
 
 @app.post("/books/create/")
-async def create_book(title: str, author: str,description: str, rating: int):
-    new_book = Book((len(BOOKS) + 1),title,author,description, rating)
+async def create_book(book: BookService.BookRequest):
+    new_book = Book((len(BOOKS) + 1),book)
     
     BOOKS.append(new_book)
     
