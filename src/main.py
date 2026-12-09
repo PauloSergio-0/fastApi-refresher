@@ -19,7 +19,7 @@ async def read_books():
     return {"books": BOOKS}
 
 @app.post("/books/create/")
-async def create_book(book: BookService.BookRequest):
+async def create_book(book: BookService.bookService):
     new_book = Book((len(BOOKS) + 1),book)
     
     BOOKS.append(new_book)
