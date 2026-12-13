@@ -1,13 +1,21 @@
-from pydantic import BaseModel,Field
-from model.Book import Book
+from pydantic import BaseModel, Field
+from typing  import Optional
 
 
-class bookService:
-    def BookRequest(BaseModel):
-        title: str = Field(min_length=3)
-        author: str =  Field(min_length=1)
-        description: str = Field(min_length=10, max_length='100')
-        rating: int = Field(gt=-1, lt=6)
-        
-        
-        
+class BookRequest(BaseModel):
+    id : Optional[int] = Field(description='id do livro', default=None)
+    title: str = Field(min_length=3)
+    author: str = Field(min_length=1)
+    description: Optional[str] = Field(description="Não é nescessario para a criação", default= None,min_length=10, max_length=100)
+    rating: int = Field(ge=0, le=5)
+
+    model_config= {
+        "json_schema_extra": {
+            "example": {
+                "title": "Titulo teste",
+                "author": "teste autor",
+                "description": "descrição teste",
+                "rating": 5
+            }
+        }
+    }
