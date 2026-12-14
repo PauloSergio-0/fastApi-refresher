@@ -1,15 +1,15 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Path ,Query
 import uvicorn
 from model.Book import Book
 from service.BookService import BookRequest
 
 app = FastAPI()
 BOOKS = [
-    Book(1, '1984', 'George Orwell', 'distopia', 5),
-    Book(2, 'A Revolução dos Bichos', 'George Orwell', 'distopia', 4),
-    Book(3, 'O Senhor dos Anéis', 'J.R.R. Tolkien', 'fantasia', 5),
-    Book(4, 'Dom Casmurro', 'Machado de Assis', 'romance', 5),
-    Book(5, 'Duna', 'Frank Herbert', 'ficção científica', 5)
+    Book(1, '1984', 'George Orwell', 1949, 'distopia', 5),
+    Book(2, 'A Revolução dos Bichos', 'George Orwell', 1945, 'distopia', 4),
+    Book(3, 'O Senhor dos Anéis', 'J.R.R. Tolkien', 1954, 'fantasia', 5),
+    Book(4, 'Dom Casmurro', 'Machado de Assis', 1899, 'romance', 5),
+    Book(5, 'Duna', 'Frank Herbert', 1965, 'ficção científica', 5)
 ]
 
 
@@ -20,15 +20,15 @@ async def read_books():
 
 
 @app.get("/search/books/{book_id}")
-async def search_book(book_id: int):
+async def search_book(book_id: int = Path(ge=1)):
     for book in BOOKS:
         if book_id == book.id:
             return {"Book": book}
     
     raise HTTPException(status_code=404, detail= f"Livro não encontrado com este id: {book_id}.")
 
-@app.get("/books/")
-async def book_by_rating(book_rating: int):
+@app.get("/books/rating/")
+async def book_by_rating(book_rating: int = Query(gt=0, lt=6)):
     rating_list = []
     
     for book in BOOKS:
@@ -42,6 +42,21 @@ async def book_by_rating(book_rating: int):
     else:
         raise HTTPException(status_code=404, detail=f"não existe livro com essa classificação {book_rating}!")
 
+@app.get("/books/publish/")
+async def book_by_publish(published_date: int= Query(gt=1000, lt=2100)):
+    book_list = []
+    
+    for book in BOOKS:
+        if book.published_date == published_date:
+            book_list.append(book)
+            continue
+        
+    
+    if book_list:
+        return {"books": book_list}
+    else:
+        raise HTTPException(status_code=404, detail=f"não existe livro com essa classificação {published_date}!")
+
 @app.post("/books/create/")
 async def create_book(book: BookRequest):
     new_id = BOOKS[-1].id + 1 if BOOKS else 1
@@ -52,7 +67,7 @@ async def create_book(book: BookRequest):
     return {"message": "livro criado!"}
 
 
-@app.put("/book/update")
+@app.put("/book/update/")
 async def update_book(book: BookRequest):
     for i in range(len(BOOKS)):
         if BOOKS[i].id == book.id:
@@ -63,8 +78,8 @@ async def update_book(book: BookRequest):
     raise HTTPException(status_code=404, detail= f"Não foi possivel atualizar livro")
             
 
-@app.delete("/book/delete/{book_id}/")
-async def delete_book(book_id: int):
+@app.delete("/book/delete/{book_id}")
+async def delete_book(book_id: int = Path(ge=1)):
     for book in BOOKS:
         if book.id == book_id:
             BOOKS.remove(book)
