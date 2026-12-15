@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException, Path ,Query
 import uvicorn
+from starlette import status
 from model.Book import Book
 from service.BookService import BookRequest
 
@@ -43,7 +44,7 @@ async def book_by_rating(book_rating: int = Query(gt=0, lt=6)):
         raise HTTPException(status_code=404, detail=f"não existe livro com essa classificação {book_rating}!")
 
 @app.get("/books/publish/")
-async def book_by_publish(published_date: int= Query(gt=1000, lt=2100)):
+async def book_by_publish(published_date: int = Query(gt=1000, lt=2100)):
     book_list = []
     
     for book in BOOKS:
