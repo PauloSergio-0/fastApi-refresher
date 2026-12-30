@@ -15,12 +15,12 @@ BOOKS = [
 
 
 
-@app.get("/books")
+@app.get("/books", status_code=status.HTTP_200_OK)
 async def read_books():
     return {"books": BOOKS}
 
 
-@app.get("/search/books/{book_id}")
+@app.get("/search/books/{book_id}", status_code=status.HTTP_200_OK)
 async def search_book(book_id: int = Path(ge=1)):
     for book in BOOKS:
         if book_id == book.id:
@@ -28,7 +28,7 @@ async def search_book(book_id: int = Path(ge=1)):
     
     raise HTTPException(status_code=404, detail= f"Livro não encontrado com este id: {book_id}.")
 
-@app.get("/books/rating/")
+@app.get("/books/rating/", status_code=status.HTTP_200_OK)
 async def book_by_rating(book_rating: int = Query(gt=0, lt=6)):
     rating_list = []
     
@@ -43,7 +43,7 @@ async def book_by_rating(book_rating: int = Query(gt=0, lt=6)):
     else:
         raise HTTPException(status_code=404, detail=f"não existe livro com essa classificação {book_rating}!")
 
-@app.get("/books/publish/")
+@app.get("/books/publish/", status_code=status.HTTP_200_OK)
 async def book_by_publish(published_date: int = Query(gt=1000, lt=2100)):
     book_list = []
     
@@ -58,7 +58,7 @@ async def book_by_publish(published_date: int = Query(gt=1000, lt=2100)):
     else:
         raise HTTPException(status_code=404, detail=f"não existe livro com essa classificação {published_date}!")
 
-@app.post("/books/create/")
+@app.post("/books/create/", status_code=status.HTTP_200_OK)
 async def create_book(book: BookRequest):
     new_id = BOOKS[-1].id + 1 if BOOKS else 1
     new_book = Book(new_id, **book.model_dump(exclude={"id"}))#body request com base na classe Bookrequest
@@ -68,7 +68,7 @@ async def create_book(book: BookRequest):
     return {"message": "livro criado!"}
 
 
-@app.put("/book/update/")
+@app.put("/book/update/", status_code=status.HTTP_201_CREATED)
 async def update_book(book: BookRequest):
     for i in range(len(BOOKS)):
         if BOOKS[i].id == book.id:
@@ -79,7 +79,7 @@ async def update_book(book: BookRequest):
     raise HTTPException(status_code=404, detail= f"Não foi possivel atualizar livro")
             
 
-@app.delete("/book/delete/{book_id}")
+@app.delete("/book/delete/{book_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_book(book_id: int = Path(ge=1)):
     for book in BOOKS:
         if book.id == book_id:
